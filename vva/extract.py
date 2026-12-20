@@ -259,6 +259,7 @@ def build(a, root):
         out / "manifest.json",
         {
             "sha256": sha,
+            "camera": a.camera,
             "index": s["index"],
             "start": first,
             "images": images,
@@ -327,6 +328,7 @@ def build(a, root):
         "四、校验",
         "帧号、帧图与像素哈希一致。",
     ]
+    lines.append("机位：" + a.camera)
     (root / "info.txt").write_text("\n".join(lines), encoding="utf8")
     shutil.copyfile(root / "info.txt", out / "summary.txt")
     validate(root)

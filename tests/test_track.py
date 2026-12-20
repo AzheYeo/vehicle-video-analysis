@@ -43,7 +43,9 @@ class TrackingTest(unittest.TestCase):
                 ],
                 check=True,
             )
-            cli("extract", v, "0", "1.9", "--player", "--output", d)
+            cli(
+                "extract", v, "--camera", "fixed", "0", "1.9", "--player", "--output", d
+            )
             root = d / "car_player_0-1.9"
             cli("track", root, "--anchor", 11, "--xy", 120, 70, 90, 70)
             import json

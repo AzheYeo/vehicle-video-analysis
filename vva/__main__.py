@@ -21,6 +21,9 @@ def main():
     e.add_argument("--player", action="store_true")
     e.add_argument("--osd", type=Path)
     e.add_argument("--roi", nargs=4, type=int)
+    e.add_argument(
+        "--camera", choices=["fixed", "dashcam", "unknown"], default="unknown"
+    )
     e.set_defaults(func=extract)
     ann = sub.add_parser("annotate", help="导入 AI 逐帧视觉标注，无本地推理")
     ann.add_argument("root", type=Path)
@@ -37,6 +40,7 @@ def main():
     tr.set_defaults(func=track)
     c = sub.add_parser("continuity")
     m = sub.add_parser("motion")
+    m.add_argument("--road", type=Path, help="逐帧路面控制点及独立检核点 JSON")
     v = sub.add_parser("check")
     for p in (c, m, v):
         p.add_argument("root", type=Path)
@@ -63,9 +67,14 @@ def main():
     c.add_argument("--period", type=int)
     c.add_argument("--correct", action="store_true")
     c.set_defaults(func=continuity)
-    m.add_argument("--points", type=Path, required=True)
+    m.add_argument("--points", type=Path)
     m.add_argument("--verified-pts", action="store_true")
+    m.add_argument("--event", type=int, help="事件全局帧，选取此前持续下降前的稳定段")
+    m.add_argument("--band", type=float, default=0.05)
+    m.add_argument("--drop", type=float, default=0.10)
+    m.add_argument("--support", type=int, default=3)
     m.add_argument("--length", type=float)
+    m.add_argument("--gates", type=Path)
     m.add_argument("--limit", type=float, default=2.0)
     m.set_defaults(func=motion)
     v.set_defaults(func=lambda a: print("通过", len(validate(a.root))))

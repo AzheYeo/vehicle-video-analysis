@@ -62,7 +62,11 @@ def lk(root, rows, box, limit, work):
 
 
 def continuity(a):
+    from .common import camera
+
     root = a.root
+    moving = camera(root) != "fixed"
+    check(not (moving and a.correct), "移动或未知机位禁止用原始像移峰修正序号")
     with stage(root, "continuity") as (rows, out):
         ids = np.array([int(r[F[0]]) for r in rows])
         n = len(rows)
@@ -192,6 +196,8 @@ def continuity(a):
             f"PTS 延长（{len(longs)}） {longs[:20]}",
             f"有效倍率 {np.isfinite(ratios).sum()}/{n - 1}，仅对双侧可评价点判峰。",
         ]
+        if moving:
+            summary.append("图像相对运动受机位平移、旋转及视差影响，峰值仅供定位。")
         if a.period:
             check(a.period >= 2, "周期至少 2")
             hist = np.bincount(
@@ -235,6 +241,9 @@ def continuity(a):
                     )
             ax.margins(y=0.28)
         bottom.set_xlabel("全局到达帧号")
-        fig.suptitle(a.target + " · 运动连续性分析", fontweight="bold")
+        fig.suptitle(
+            a.target + (" · 相对像移与展示时间" if moving else " · 运动连续性分析"),
+            fontweight="bold",
+        )
         fig.savefig(out / FIG["continuity"], dpi=180)
         plt.close(fig)

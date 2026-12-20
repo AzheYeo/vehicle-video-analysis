@@ -63,7 +63,17 @@ def match(p, t, limit):
 
 
 def motion(a):
+    from .common import camera
+    from .road import analyze
+
     with stage(a.root, "motion") as (rows, out):
+        if a.gates:
+            from .road import gates
+
+            return gates(a, rows, out)
+        if a.road or camera(a.root) != "fixed":
+            return analyze(a, rows, out)
+        check(a.points, "需要 --points")
         p = coords(a.points, out, rows)
         check(
             a.limit > 0
@@ -79,6 +89,9 @@ def motion(a):
             if a.verified_pts
             else ids.astype(float)
         )
+        from .selection import draw, trajectory
+
+        trajectory(rows, p, out)
         center = p.mean(axis=1)
         for r in rows:
             for k in F[15:]:
@@ -86,6 +99,15 @@ def motion(a):
         try:
             matches, model = match(p, t, a.limit)
         except ValueError as exc:
+            if (
+                len(rows) > 1
+                and np.isfinite(center).any()
+                and np.isfinite(t).all()
+                and np.all(np.diff(t) > 0)
+            ):
+                from .road import relative
+
+                return relative(a, rows, out, p, t, str(exc))
             (out / "summary.txt").write_text(
                 f"车辆运动状态\n{exc}。无图。", encoding="utf8"
             )
@@ -158,6 +180,7 @@ def motion(a):
             top.imshow(img)
         top.axis("off")
         top.set_title(f"{a.target} · {label}（{unit}）")
+        draw(top, ids, center)
         top.plot(*center.T, color="#06E5DE", lw=2)
         for idx in np.unique(
             np.linspace(0, len(speed) - 1, min(6, len(speed)), dtype=int)
@@ -179,6 +202,10 @@ def motion(a):
                 color="white",
                 bbox={"boxstyle": "round", "fc": "#123649", "alpha": 0.88},
             )
+        if a.event is not None and a.verified_pts and not a.length and details:
+            tm = [float(r["mid"]) for r in details]
+            speed = [1 / float(r["span"]) for r in details]
+            unit = "同位置通过时间倒数（1/s）"
         ax.plot(tm, speed, ".-", color="#11667A")
         ax.grid(alpha=0.2)
         ax.set(
@@ -186,5 +213,16 @@ def motion(a):
             ylabel=unit,
         )
         ax.set_ylim(bottom=0)
+        from .selection import mark
+
+        mark(
+            a,
+            rows,
+            out,
+            ax,
+            t,
+            [(r["frame"], r["right"], 1 / float(r["span"])) for r in details],
+            a.verified_pts,
+        )
         fig.savefig(out / FIG["motion"], dpi=180)
         plt.close(fig)

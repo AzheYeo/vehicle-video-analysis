@@ -1,5 +1,7 @@
 # 车辆视频分析
 
+**统一入口** [视频分析与测速选点](VIDEO.md)。先看指定车辆全部帧位置和运动变化，再定测速区间。旧任务无机位字段按未知处理。以下固定机位示例需明确传 --camera fixed。
+
 按画面时间提取事故片段，在同一张逐帧表中复核视频连续性和车辆直线运动状态。三个入口位于 .agents/skills，使用同一套 Python 程序。请保留完整仓库并在仓库根目录执行。
 
 ## 交付目录
@@ -28,7 +30,7 @@ python -m vva --help
 ### 1 · video-frame-extraction
 
 ```sh
-python -m vva extract 事故现场监控.mp4 14:32:15 14:32:20 --roi 20 30 200 40
+python -m vva extract 事故现场监控.mp4 14:32:15 14:32:20 --camera fixed --roi 20 30 200 40
 ```
 
 ROI 是未旋转原始图像时钟的左上角 x y 宽 高。按显示秒闭区间提取，包含 15 秒到 20 秒共六个秒值。--osd osd.csv 可替代或逐帧覆盖 OCR，列为 frame,osd，例如 1001,14:32:15。提供区间外前后边界读数。--stream 选择第几路视频，从 0 计。明确按进度条秒数提取时用 python -m vva extract video.mp4 80 85 --player。输出位置由 --output 指定，默认当前目录，已有任务不覆盖。

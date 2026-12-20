@@ -70,7 +70,18 @@ class Test(unittest.TestCase):
                 "frame,osd\n"
                 + "".join(f"{i + 1},14:32:{i // 10 + 14:02}\n" for i in range(40))
             )
-            cli("extract", v, "14:32:15", "14:32:16", "--osd", osd, "--output", base)
+            cli(
+                "extract",
+                v,
+                "--camera",
+                "fixed",
+                "14:32:15",
+                "14:32:16",
+                "--osd",
+                osd,
+                "--output",
+                base,
+            )
             root = base / "sample_143215-143216"
             rows = validate(root)
             self.assertEqual([r["帧序号"] for r in rows], list(map(str, range(11, 31))))
@@ -130,7 +141,17 @@ class Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cli("motion", root, "--points", normal, "--length", "2.5")
             self.assertEqual(validate(root)[0]["平均速度_kmh"], "36")
-            cli("extract", v, "1", "1.2", "--player", "--output", base)
+            cli(
+                "extract",
+                v,
+                "--camera",
+                "fixed",
+                "1",
+                "1.2",
+                "--player",
+                "--output",
+                base,
+            )
             self.assertEqual(len(validate(base / "sample_player_1-1.2")), 3)
             (root / rows[0]["图片文件"]).write_bytes(
                 (root / rows[2]["图片文件"]).read_bytes()

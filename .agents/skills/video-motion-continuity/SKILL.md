@@ -23,6 +23,10 @@ description: 分析指定区间严格相邻画面的运动峰值与展示时间�
 
 运行 python -m vva annotate 任务目录 任务目录/sources/marks.json。将打印的 points.csv 路径传给 continuity 和 motion 的 --points，并用 --target 指定相同车名。导入器只检查完整性、尺寸、越界、来源及坐标文件哈希，不能证明视觉定位精度。坐标不可靠时不作实际速度推断。只有明确选择光流才安装 opencv-python-headless，备选命令 python -m vva track 任务目录 --anchor 1001 --xy 520 610 410 604。
 
+## 机位与选点
+
+先读仓库 VIDEO.md。默认 unknown。监控确认固定后用 fixed，行车记录仪用 dashcam。移动机位不得照搬固定双点测速。对指定车辆先逐帧定位，再选区间。几何不合格时可保留像素轨迹，不给实际速度。
+
 ## 执行
 
 在含 vva/ 的仓库根目录调用，先看 README.md 的安装和输入说明。示例坐标、文件名与数值必须替换为本任务数据。先利用已有材料确定参数，缺少必要依据时不得虚构。

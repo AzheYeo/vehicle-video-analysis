@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频分析与测速选点"
+  short_description: "先定位指定车辆的逐帧位置，再分析运动变化和测速区间"
+  default_prompt: "使用 $vehicle-video-analysis 分析这段视频的指定车辆，逐帧定位并说明适合测速的区间。"

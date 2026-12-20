@@ -245,3 +245,9 @@ def stage(root, name):
                 else:
                     (root / t).unlink(missing_ok=True)
             raise
+
+
+def camera(root):
+    return json.loads(
+        (root / "sources/extraction/manifest.json").read_text(encoding="utf8")
+    ).get("camera", "unknown")
