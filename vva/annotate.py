@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from .common import check, digest, save, validate, write
+from .review import render
 
 
 def annotate(a):
@@ -63,6 +64,7 @@ def annotate(a):
                 )
             )
         write(work / "points.csv", points)
+        pages = render(root, work, rows, marks, data)
         save(
             work / "run.json",
             {
@@ -70,9 +72,11 @@ def annotate(a):
                 "source": "visual",
                 "manifest": digest(root / "sources/extraction/manifest.json"),
                 "missing": missing,
+                "review": pages,
                 "points_hash": digest(work / "points.csv"),
             },
         )
         dest = parent / f"run-{len(list(parent.glob('run-*'))) + 1}"
         work.rename(dest)
     print(dest / "points.csv", f"缺失 {len(missing)} 帧")
+    print(dest / "特征点复核", f"{len(pages)} 张")

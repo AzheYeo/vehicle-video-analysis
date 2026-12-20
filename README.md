@@ -91,3 +91,7 @@ python -m unittest discover -s tests -v
 ```
 
 测试使用合成视频，需 FFmpeg 提供 libx264、FFV1。实读 OSD 测试需 Tesseract 和 DejaVuSansMono。参考 [交付字段](.agents/skills/video-frame-extraction/references/delivery.md)、[峰值判定](.agents/skills/video-motion-continuity/references/anomaly-decision.md)、[直线运动模型](.agents/skills/vehicle-linear-motion-analysis/references/linear.md)。
+
+## AI 标注复核
+
+每次 annotate 成功后，自动生成 sources/annotations/run-N/特征点复核/特征点复核_001.png 等。每页 5 行 × 5 列，按全局帧号先从上往下排完一列，再向右换列，每 25 帧换页，末页余格留空。青色 A、橙色 B 对应标注定义。逐格显示原图坐标、全局帧号、OSD 和 PTS。缺点显示原画和原因，保持帧序。局部缩放随车变化，只供检查点位，位移须用原始坐标计算。汇报时给出最新复核目录和页数。如发现错位，修正标注后重新导入并用新 points.csv 重算。
