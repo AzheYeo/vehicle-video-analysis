@@ -46,7 +46,10 @@ def main():
         p.add_argument("root", type=Path)
     for p in (c, m):
         p.add_argument("--target", default="车辆 A")
-    g = c.add_mutually_exclusive_group(required=True)
+    g = c.add_mutually_exclusive_group()
+    g.add_argument("--roi", action="append", type=int, nargs=4, help="固定区域，可重复")
+    g.add_argument("--targets", type=Path, help="逐帧车辆框 JSON")
+    c.add_argument("--exclude", action="append", type=int, nargs=4, default=[])
     g.add_argument("--box", type=int, nargs=4)
     g.add_argument("--points", type=Path)
     for name, default in {
@@ -69,10 +72,6 @@ def main():
     c.set_defaults(func=continuity)
     m.add_argument("--points", type=Path)
     m.add_argument("--verified-pts", action="store_true")
-    m.add_argument("--event", type=int, help="事件全局帧，选取此前持续下降前的稳定段")
-    m.add_argument("--band", type=float, default=0.05)
-    m.add_argument("--drop", type=float, default=0.10)
-    m.add_argument("--support", type=int, default=3)
     m.add_argument("--length", type=float)
     m.add_argument("--gates", type=Path)
     m.add_argument("--limit", type=float, default=2.0)

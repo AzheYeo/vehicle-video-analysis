@@ -21,7 +21,7 @@ description: 根据同侧等高特征点的逐帧坐标，匹配前后轮心通�
 {"target":"白色轿车","a":"前轮心","b":"后轮心","frames":[{"file":"frames/frame_1001.png","size":[1920,1080],"a":[520,610],"b":[410,604]}]}
 ```
 
-运行 python -m vva annotate 任务目录 任务目录/sources/marks.json。将打印的 points.csv 路径传给 continuity 和 motion 的 --points，并用 --target 指定相同车名。导入器只检查完整性、尺寸、越界、来源及坐标文件哈希，不能证明视觉定位精度。坐标不可靠时不作实际速度推断。只有明确选择光流才安装 opencv-python-headless，备选命令 python -m vva track 任务目录 --anchor 1001 --xy 520 610 410 604。
+运行 python -m vva annotate 任务目录 任务目录/sources/marks.json。将打印的 points.csv 路径传给 motion 的 --points，并用 --target 指定相同车名。导入器只检查完整性、尺寸、越界、来源及坐标文件哈希，不能证明视觉定位精度。坐标不可靠时不作实际速度推断。已安装 CPU OpenCV，备选命令 python -m vva track 任务目录 --anchor 1001 --xy 520 610 410 604。
 
 ## 机位与选点
 
@@ -37,3 +37,5 @@ python -m vva check cases/video_143215-143220
 ```
 
 坐标输入格式和计时等级见 references/linear.md。只有时间依据已核实才带 --verified-pts。用户提供实际间距且适用时另加 --length 米数。
+
+完整输出全部可测位置。保留缺测，不做自动选点或事发速度认定。指定区间由鉴定人根据帧图和运动曲线自行选择。未给间距且时间已核实、匹配有效时同时呈现相对速度曲线。

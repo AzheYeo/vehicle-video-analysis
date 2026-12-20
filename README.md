@@ -35,7 +35,7 @@ python -m vva extract 事故现场监控.mp4 14:32:15 14:32:20 --camera fixed --
 
 ROI 是未旋转原始图像时钟的左上角 x y 宽 高。按显示秒闭区间提取，包含 15 秒到 20 秒共六个秒值。--osd osd.csv 可替代或逐帧覆盖 OCR，列为 frame,osd，例如 1001,14:32:15。提供区间外前后边界读数。--stream 选择第几路视频，从 0 计。明确按进度条秒数提取时用 python -m vva extract video.mp4 80 85 --player。输出位置由 --output 指定，默认当前目录，已有任务不覆盖。
 
-## 默认由当前 AI 看图标注
+## 仅车辆运动状态分析默认由 AI 标点
 
 先复用同任务、同车辆的可靠坐标。否则由能看图的助手按全局帧序逐张查看 frames/ 原图，执行标注，不把点选任务交给用户。无需在电脑运行视觉模型或开启光流。只处理用户指定的事故片段。不自行调用外部识别服务。看不到图像时报告限制，不伪造坐标。
 
@@ -45,15 +45,27 @@ ROI 是未旋转原始图像时钟的左上角 x y 宽 高。按显示秒闭区�
 {"target":"白色轿车","a":"前轮心","b":"后轮心","frames":[{"file":"frames/frame_1001.png","size":[1920,1080],"a":[520,610],"b":[410,604]}]}
 ```
 
-运行 python -m vva annotate 任务目录 任务目录/sources/marks.json。将打印的 points.csv 路径传给 continuity 和 motion 的 --points，并用 --target 指定相同车名。导入器只检查完整性、尺寸、越界、来源及坐标文件哈希，不能证明视觉定位精度。坐标不可靠时不作实际速度推断。只有明确选择光流才安装 opencv-python-headless，备选命令 python -m vva track 任务目录 --anchor 1001 --xy 520 610 410 604。
+运行 python -m vva annotate 任务目录 任务目录/sources/marks.json。将打印的 points.csv 路径传给 motion 的 --points，并用 --target 指定相同车名。导入器只检查完整性、尺寸、越界、来源及坐标文件哈希，不能证明视觉定位精度。坐标不可靠时不作实际速度推断。默认依赖已含 CPU OpenCV，备选命令 python -m vva track 任务目录 --anchor 1001 --xy 520 610 410 604。
 
-### 2 · video-motion-continuity
+### 画面连续性 · 独立于指定车辆的速度分析
+
+在仓库根目录运行。CASE 为第一阶段目录。三种入口任选一个。
 
 ```sh
-python -m vva continuity 事故现场监控_143215-143220 --points points.csv
+python -m vva continuity CASE
+python -m vva continuity CASE --roi 80 240 400 220 --roi 650 210 300 200
+python -m vva continuity CASE --targets CASE/sources/boxes.json
 ```
 
-可选光流模式用 --box x y 宽 高 指定首帧纹理框。默认局部最小有效投影位移为参照。--reference 1012 以全局第 1011→1012 帧为参照。仅在复核峰值跨度后加 --correct 做整数间隔修正，按需加 --period 8 查看候选周期。门槛是可调工程参数，运动峰不能单独认定删帧。
+默认 CPU 光流每帧重新分区取点，不必等涉案车出现。--roi 为可重复的固定矩形，按左上角 x y 宽 高。用 --exclude x y 宽 高 排除时钟、遮罩、发动机盖等，可重复。区域编号只代表画面位置。行车记录仪优先路面、静态设施，避开雨刮器、反光与近景遮挡。缺乏稳定运动时保留 PTS 分析。
+
+用户点名参照车辆时，由视觉助手逐帧圈出同一车辆的纹理区域，按全局帧号保存 JSON。看不清则省略该车，禁止跨车复用 ID。可接力，交接处尽可能重合至少三个帧对。示例仅示意格式。
+
+```json
+{"101":{"A":[40,70,130,60]},"102":{"A":[45,70,130,60],"B":[600,90,100,50]},"103":{"B":[596,90,100,50]}}
+```
+
+单车短片段也可用 --box 指定首帧跟随框，或 --points 导入已有双点表。只有这两个兼容模式接受 --reference 与局部 --window。以上入口均默认只标候选。固定机位在排除遮挡、真实变速、背景干扰后按需 --correct。移动或未知机位禁用该开关。--period k 仅在需要时统计周期相位。
 
 ### 3 · vehicle-linear-motion-analysis
 
@@ -78,4 +90,4 @@ python -m vva check 事故现场监控_143215-143220
 python -m unittest discover -s tests -v
 ```
 
-运行完整测试另安装 opencv-python-headless。测试使用合成视频，需 FFmpeg 提供 libx264、FFV1。实读 OSD 测试需 Tesseract 和 DejaVuSansMono。参考 [交付字段](.agents/skills/video-frame-extraction/references/delivery.md)、[峰值判定](.agents/skills/video-motion-continuity/references/anomaly-decision.md)、[直线运动模型](.agents/skills/vehicle-linear-motion-analysis/references/linear.md)。
+测试使用合成视频，需 FFmpeg 提供 libx264、FFV1。实读 OSD 测试需 Tesseract 和 DejaVuSansMono。参考 [交付字段](.agents/skills/video-frame-extraction/references/delivery.md)、[峰值判定](.agents/skills/video-motion-continuity/references/anomaly-decision.md)、[直线运动模型](.agents/skills/vehicle-linear-motion-analysis/references/linear.md)。

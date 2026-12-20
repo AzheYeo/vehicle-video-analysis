@@ -212,9 +212,6 @@ def render(a, rows, out, p, t, label, unit):
         ylabel=unit,
         ylim=(0, None),
     )
-    from .selection import mark
-
-    mark(a, rows, out, bx, t, list(zip(ids[:-1], ids[1:], speed)), bool(a.road))
     fig.savefig(out / FIG["motion"], dpi=180)
     plt.close(fig)
 
@@ -225,7 +222,7 @@ def gates(a, rows, out):
         "区间法需独立数据和已核实时间",
     )
     shutil.copyfile(a.gates, out / "gates.json")
-    check(a.event is None, "先分析运动状态选点，再独立核算区间速度")
+
     case = json.loads((out / "gates.json").read_text(encoding="utf-8-sig"))
     check(
         case["manifest"] == digest(a.root / "sources/extraction/manifest.json"),

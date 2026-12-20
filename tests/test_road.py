@@ -78,7 +78,7 @@ class RoadTest(unittest.TestCase):
                 "frame,ax,ay,bx,by\n"
                 + "".join(f"{i},{i + 10},20,{i},20\n" for i in range(1, 6))
             )
-            cli("motion", root, "--points", p, "--verified-pts", "--event", 5)
+            cli("motion", root, "--points", p, "--verified-pts")
             from vva.common import read
 
             positions = read(root / "sources/motion/run-1/逐帧位置.csv")
@@ -119,19 +119,3 @@ class RoadTest(unittest.TestCase):
             )
             cli("motion", root, "--gates", src, "--verified-pts")
             self.assertEqual(validate(root)[0]["平均速度_kmh"], "36")
-
-
-class SelectionTest(unittest.TestCase):
-    def test_crossing(self):
-        from vva.selection import select
-
-        data = [
-            (i, i + 4, v) for i, v in enumerate([80] * 12 + [75, 70, 65, 60, 55], 1)
-        ]
-        r = select(data, 23, 0.05, 0.1, 3)
-        self.assertEqual(r["end"], 12)
-        self.assertEqual(r["transition"][0], 13)
-        self.assertIn("reason", select(data, 18, 0.05, 0.1, 3))
-        self.assertIn(
-            "reason", select([(i, i + 1, 80) for i in range(16)], 18, 0.05, 0.1, 3)
-        )

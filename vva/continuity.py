@@ -83,11 +83,22 @@ def continuity(a):
             and (a.interval is None or a.interval > 0),
             "至少三帧，门槛需为正",
         )
+        flow = None
+        check(
+            not (a.exclude and (a.points or a.box)),
+            "排除区仅适用于自动分区、固定区域和逐帧目标框",
+        )
         if a.points:
             p = coords(a.points, out, rows)
             vec = np.diff(p, axis=0, prepend=np.full_like(p[:1], np.nan))
-        else:
+        elif a.box:
             vec = lk(root, rows, a.box, a.fb, out)
+        else:
+            from .flow import measure
+
+            check(a.reference is None, "指定参照帧需使用 --points 或 --box")
+            a.target, flow, confirmed = measure(a, rows, out)
+            vec = np.empty((n, 0, 2))
         # Use a local direction for each point. Suppress reversals and transverse drift.
         distances = np.full(vec.shape[:2], np.nan)
         for i in range(1, n):
@@ -123,11 +134,14 @@ def continuity(a):
                 check(np.all(np.isfinite(baseline) & (baseline >= a.floor)), "无效参照")
             relative = distances[i] / baseline
             if (
-                np.all(distances[i] >= a.floor)
+                flow is None
+                and np.all(distances[i] >= a.floor)
                 and np.isfinite(relative).all()
                 and np.ptp(relative) <= a.spread
             ):
                 ratios[i] = np.median(relative)
+            if flow:
+                ratios[i] = flow[i][0]
             trace.append(
                 {
                     "frame": ids[i],
@@ -151,6 +165,17 @@ def continuity(a):
                 else np.nan
             )
             peak = value >= a.peak and prominence >= a.prominence
+            if flow and peak:
+                # Require a common region across the three compared pairs.
+                peak = bool(
+                    {
+                        name
+                        for name in flow[i][1].split("|")
+                        if (int(ids[i]), name) in confirmed
+                    }
+                    & set(flow[i - 1][1].split("|"))
+                    & set(flow[i + 1][1].split("|"))
+                )
             long = times[i] >= a.time_peak
             if long:
                 longs.append(int(ids[i]))
@@ -168,16 +193,21 @@ def continuity(a):
             r[F[8]] = fmt(value)
             r[F[9]] = fmt(times[i])
             r[F[10]] = str(k)
-            r[F[12]] = a.target if i else ""
+            r[F[12]] = flow[i][1] if flow else (a.target if i else "")
             r[F[14]] = "；".join(
                 x
                 for x in [
                     "PTS 延长" if long else "",
-                    "运动不可评价" if i and not np.isfinite(value) else "",
+                    flow[i][2]
+                    if flow and i and not np.isfinite(value)
+                    else "运动不可评价"
+                    if i and not np.isfinite(value)
+                    else "",
                 ]
                 if x
             )
             trace[i].update(
+                targets=r[F[12]],
                 prominence=fmt(prominence),
                 peak=int(peak),
                 increment=k,

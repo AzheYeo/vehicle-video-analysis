@@ -202,10 +202,14 @@ def motion(a):
                 color="white",
                 bbox={"boxstyle": "round", "fc": "#123649", "alpha": 0.88},
             )
-        if a.event is not None and a.verified_pts and not a.length and details:
+        if a.verified_pts and not a.length and details:
             tm = [float(r["mid"]) for r in details]
             speed = [1 / float(r["span"]) for r in details]
-            unit = "同位置通过时间倒数（1/s）"
+            rel = ax.twinx()
+            rel.plot(tm, np.array(speed) / np.median(speed), color="#c46522", ls="--")
+            rel.set_ylabel("相对速度（中位数=1）", color="#c46522")
+            tm = (t[1:] + t[:-1]) / 2
+            speed = pixel
         ax.plot(tm, speed, ".-", color="#11667A")
         ax.grid(alpha=0.2)
         ax.set(
@@ -213,16 +217,5 @@ def motion(a):
             ylabel=unit,
         )
         ax.set_ylim(bottom=0)
-        from .selection import mark
-
-        mark(
-            a,
-            rows,
-            out,
-            ax,
-            t,
-            [(r["frame"], r["right"], 1 / float(r["span"])) for r in details],
-            a.verified_pts,
-        )
         fig.savefig(out / FIG["motion"], dpi=180)
         plt.close(fig)
