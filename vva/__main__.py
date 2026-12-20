@@ -1,0 +1,62 @@
+import argparse
+from pathlib import Path
+
+from .common import validate
+from .continuity import continuity
+from .extract import extract
+from .motion import motion
+
+
+def main():
+    cli = argparse.ArgumentParser()
+    sub = cli.add_subparsers(required=True)
+    e = sub.add_parser("extract")
+    e.add_argument("video", type=Path)
+    e.add_argument("start")
+    e.add_argument("end")
+    e.add_argument("--output", default=".")
+    e.add_argument("--stream", type=int, default=0)
+    e.add_argument("--player", action="store_true")
+    e.add_argument("--osd", type=Path)
+    e.add_argument("--roi", nargs=4, type=int)
+    e.set_defaults(func=extract)
+    c = sub.add_parser("continuity")
+    m = sub.add_parser("motion")
+    v = sub.add_parser("check")
+    for p in (c, m, v):
+        p.add_argument("root", type=Path)
+    for p in (c, m):
+        p.add_argument("--target", default="车辆 A")
+    g = c.add_mutually_exclusive_group(required=True)
+    g.add_argument("--box", type=int, nargs=4)
+    g.add_argument("--points", type=Path)
+    for name, default in {
+        "window": 5,
+        "floor": 0.5,
+        "peak": 1.6,
+        "prominence": 0.35,
+        "spread": 0.35,
+        "fb": 0.8,
+        "tolerance": 0.25,
+        "time_peak": 1.5,
+    }.items():
+        c.add_argument(
+            "--" + name.replace("_", "-"), type=type(default), default=default
+        )
+    c.add_argument("--interval", type=float)
+    c.add_argument("--reference", type=int)
+    c.add_argument("--period", type=int)
+    c.add_argument("--correct", action="store_true")
+    c.set_defaults(func=continuity)
+    m.add_argument("--points", type=Path, required=True)
+    m.add_argument("--verified-pts", action="store_true")
+    m.add_argument("--length", type=float)
+    m.add_argument("--limit", type=float, default=2.0)
+    m.set_defaults(func=motion)
+    v.set_defaults(func=lambda a: print("通过", len(validate(a.root))))
+    args = cli.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
