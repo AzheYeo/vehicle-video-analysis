@@ -1,10 +1,12 @@
 import argparse
 from pathlib import Path
 
+from .annotate import annotate
 from .common import validate
 from .continuity import continuity
 from .extract import extract
 from .motion import motion
+from .track import track
 
 
 def main():
@@ -20,6 +22,19 @@ def main():
     e.add_argument("--osd", type=Path)
     e.add_argument("--roi", nargs=4, type=int)
     e.set_defaults(func=extract)
+    ann = sub.add_parser("annotate", help="导入 AI 逐帧视觉标注，无本地推理")
+    ann.add_argument("root", type=Path)
+    ann.add_argument("input", type=Path)
+    ann.set_defaults(func=annotate)
+    tr = sub.add_parser("track", help="从全局锚帧向两侧跟踪车身双点")
+    tr.add_argument("root", type=Path)
+    tr.add_argument("--anchor", type=int, required=True)
+    tr.add_argument(
+        "--xy", nargs=4, type=float, required=True, metavar=("AX", "AY", "BX", "BY")
+    )
+    tr.add_argument("--window", type=int, default=21)
+    tr.add_argument("--fb", type=float, default=0.8)
+    tr.set_defaults(func=track)
     c = sub.add_parser("continuity")
     m = sub.add_parser("motion")
     v = sub.add_parser("check")

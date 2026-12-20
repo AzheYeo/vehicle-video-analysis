@@ -85,6 +85,17 @@ def fmt(n):
 
 
 def coords(src, folder, rows):
+    metadata = Path(src).with_name("run.json")
+    if metadata.exists():
+        record = json.loads(metadata.read_text(encoding="utf8"))
+        if "points_hash" in record:
+            check(record["points_hash"] == digest(src), "标注坐标已改变，请重新导入")
+        if "manifest" in record:
+            check(
+                record["manifest"]
+                == digest(folder.parent / "extraction/manifest.json"),
+                "轨迹与本次提取不匹配",
+            )
     shutil.copyfile(src, folder / "points.csv")
     out = np.full((len(rows), 2, 2), np.nan)
     ids = {int(r["帧序号"]): j for j, r in enumerate(rows)}
