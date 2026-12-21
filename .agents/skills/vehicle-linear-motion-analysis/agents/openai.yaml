@@ -1,4 +1,0 @@
-interface:
-  display_name: "车辆直线运动分析"
-  short_description: "根据同侧等高特征点的逐帧坐标，匹配前后轮心通过同一位置的时间，绘制直线平移车辆的平均速度曲线。"
-  default_prompt: "使用 $vehicle-linear-motion-analysis 根据同侧等高特征点的逐帧坐标，匹配前后轮心通过同一位置的时间，绘制直线平移车辆的平均速度曲线。"

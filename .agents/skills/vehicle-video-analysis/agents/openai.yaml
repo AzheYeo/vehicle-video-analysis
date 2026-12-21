@@ -1,4 +1,0 @@
-interface:
-  display_name: "监控及行车记录仪分析"
-  short_description: "按需提取画面、检验视频连续性或呈现指定车辆全程运动状态"
-  default_prompt: "使用 $vehicle-video-analysis 按我的要求分析视频，保留逐帧数据供人工选帧。"
