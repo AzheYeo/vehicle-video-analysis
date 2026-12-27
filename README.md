@@ -1,6 +1,10 @@
 # 视频测速
 
-每个原片一份 [info.txt](templates/info.txt)，只有七行，可全选复制。测速时另交一份 [测速复核.html](templates/review.md)。
+每个原片一份 [info.txt](templates/info.txt)，只有七行，可全选复制。完整测速依次执行三步。
+
+1. [选段与提取](.agents/skills/video-frame-extraction/SKILL.md) · 原帧与逐帧数据.csv
+2. [运动连续性](.agents/skills/video-motion-continuity/SKILL.md) · 对照运动和时间，出图并回填原表
+3. [测速与复核](.agents/skills/video-speed/SKILL.md) · 回填车速，在 [HTML](templates/review.md) 中修点、选段
 
 | 任务 | 入口 |
 |---|---|
