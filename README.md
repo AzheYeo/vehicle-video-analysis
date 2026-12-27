@@ -1,22 +1,26 @@
-# 监控视频与行车记录仪分析
+# 视频测速与运动分析
 
-本仓库仅提供工作规范。让能查看原始帧、调用本地工具的模型在完整仓库内工作。先读 [工作约定](AGENTS.md)，按检材选择工具并临时实现，无固定程序或安装入口。
+监控视频与行车记录仪的分析规范。使用能查看原帧、调用本地工具的助手，按 [工作约定](AGENTS.md) 执行。
 
-| 任务 | 直接给模型的例子 |
-|---|---|
-| [基础提取](.agents/skills/video-frame-extraction/SKILL.md) | 提取监控画面 14:32:15 至 14:32:20，含首尾两秒 |
-| [连续性检验](.agents/skills/video-motion-continuity/SKILL.md) | 复核这段画面是否跳帧，比较不同车辆的运动峰和 PTS |
-| [车辆运动状态](.agents/skills/vehicle-motion-analysis/SKILL.md) | 标注白车全程位置，绘制速度变化，保留全部可测位置供我选帧 |
+## 从任务开始
 
-```mermaid
-flowchart TD
- A[原视频和时间范围] --> B[核对机位与画面时钟]
- B --> C[基础表与帧图]
- C --> D[按需检验采样连续性]
- C --> E[按需分析指定车辆]
- D --> F[同表回填与校验]
- E --> F
- F --> G[鉴定人复核与选帧]
-```
+1. [提取基础数据](.agents/skills/video-frame-extraction/SKILL.md) · 核对视频、机位、帧号和时间。已有同源数据可复用。
+2. 按需执行 [连续性检验](.agents/skills/video-motion-continuity/SKILL.md) 或 [车辆运动分析](.agents/skills/vehicle-motion-analysis/SKILL.md)，两者独立。
+3. [复核交付](shared/delivery.md) · 人工修点、选段，按 [验收清单](checks/acceptance.md) 复算。
 
-详见 [交付目录](shared/delivery.md)、[逐帧字段](shared/data-contract.md)、[试片检查](examples/acceptance.md)。旧入口 vehicle-linear-motion-analysis 改为 vehicle-motion-analysis，通用调度由 AGENTS.md 承担。
+## 固定监控测速
+
+| 方法 | 计算依据 | 复核画面 |
+|---|---|---|
+| [SOP-01 双点过线](methods/sop-01.md) | 定距离，求时间 | A 定线，B 过线前后 |
+| [SOP-02 帧间位移](methods/sop-02.md) | 定时间，求距离 | 起止帧与局部比例尺 |
+
+先核对 [标点](methods/feature-points.md) 和 [几何条件](methods/geometry.md)。移动机位单独处理。
+
+## 交付
+
+- [info.txt](templates/info.txt) 前七行必填，随后写分析摘要。
+- [逐帧数据.csv](templates/frames.csv) 保留统一表头，按 [字段约定](shared/data-contract.md) 回填。
+- [测速复核.html 规范](templates/review.md) 统一查看距离、曲线、参数和复核图。
+
+运行 `python checks/verify.py` 检查规范。追加本地 info.txt 路径可检查首七行。
