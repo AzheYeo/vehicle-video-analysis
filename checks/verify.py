@@ -45,11 +45,23 @@ for sign in (-1, 1):
     t = 5.480 - b0 / (b1 - b0) * (5.520 - 5.480)
     for length, expected in [(2.5, 36), (3, 43.2)]:
         v1 = 3.6 * length / (t - 5.246)
-        a, b, c, d = [sign * x for x in (200, 100, 240, 140)]
-        scale = (abs(a - b) + abs(c - d)) / 2
-        v2 = 3.6 * length * abs(c - a) / scale / (1.1 - 1)
-        if not all(isclose(v, expected) for v in (v1, v2)):
-            raise ValueError("算例复算失败")
+        if not isclose(v1, expected):
+            raise ValueError("轴距过线算例复算失败")
+
+from math import dist
+
+def ground(x, y):
+    w = 100 - y
+    return x / w, y / w
+
+pixels = [(0, 0), (400, 0), (100, 75), (0, 75), (100, 50)]
+if [ground(*p) for p in pixels] != [(0, 0), (4, 0), (4, 3), (0, 3), (2, 1)]:
+    raise ValueError("单应矩阵检核失败")
+track = [ground(x, 50) for x in (50, 100, 150)]
+length = sum(dist(a, b) for a, b in zip(track, track[1:]))
+if not isclose(3.6 * length / (1.2 - 1), 36):
+    raise ValueError("地面轨迹算例复算失败")
+
 for filename in sys.argv[1:]:
     lines = header(Path(filename))
     for i, size in [(1, 64), (2, 32)]:
