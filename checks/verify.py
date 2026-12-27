@@ -8,9 +8,9 @@ keys = "文件名称 SHA-256 MD5 文件大小 播放时长 分辨率 帧频率".
 
 
 def header(path):
-    lines = path.read_text(encoding="utf-8-sig").splitlines()[:7]
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
     if len(lines) != 7:
-        raise ValueError("info.txt 不足七行")
+        raise ValueError("info.txt 必须恰好七行")
     for i, (key, line) in enumerate(zip(keys, lines), 1):
         name, sep, value = line.partition("：")
         if name != key or not sep or not value.strip():
