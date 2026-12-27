@@ -18,6 +18,15 @@ def header(path):
     return lines
 
 
+skills = root / ".agents/skills"
+expected = {"video-frame-extraction", "video-motion-continuity", "monitor-speed", "dashcam-speed"}
+if {p.parent.name for p in skills.glob("*/SKILL.md")} != expected:
+    raise ValueError("四个技能入口与调度不一致")
+for name in expected:
+    spec = (skills / name / "SKILL.md").read_text(encoding="utf8")
+    if not spec.startswith(f"---\nname: {name}\ndescription: "):
+        raise ValueError(f"技能元数据错误 {name}")
+
 sample = header(root / "templates/info.txt")
 contract = (root / "shared/data-contract.md").read_text(encoding="utf8")
 if [x.rstrip() for x in contract.splitlines()[4:11]] != sample:
