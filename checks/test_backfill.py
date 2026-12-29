@@ -17,7 +17,7 @@ class TestBackfill(unittest.TestCase):
     def test_stages(self):
         with TemporaryDirectory() as folder:
             a, b, c, patch = [Path(folder) / name for name in "abcp"]
-            row = [""] * 18
+            row = [""] * len(FIELDS)
             row[14] = "原备注"
             write(a, FIELDS, ["536", *row[1:]], ["537", *row[1:]])
             write(patch, [FIELDS[i] for i in (0, 5, 8, 10, 14)], [537, 5, 2, 2, "复核"])

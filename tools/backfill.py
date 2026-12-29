@@ -5,7 +5,7 @@ from pathlib import Path
 
 FIELDS = (Path(__file__).resolve().parents[1] / "templates/frames.csv").read_text(
     encoding="utf-8-sig").strip().split(",")
-COLUMNS = {"continuity": (6, 8, 9, 10, 11, 13, 15), "speed": (16, 17, 18)}
+COLUMNS = {"continuity": (6, 8, 9, 10, 11, 13, 15, 54, 55, 56, 57), "speed": (16, 17, 18, *range(24, 47), *range(58, 64))}
 
 
 def read(path):
@@ -41,6 +41,8 @@ def merge(stage, source, patch, output):
         for name, value in zip(fields[1:], update[1:]):
             index = header.index(name)
             old = rows[key][index]
+            if 30 <= index <= 33 and old and old != value:
+                raise ValueError("禁止改写初始标点")
             if index == 14 and old:
                 if not value or value in old.split("；"):
                     continue

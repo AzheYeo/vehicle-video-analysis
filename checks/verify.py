@@ -49,7 +49,7 @@ for sign in (-1, 1):
     for length, expected in [(2.5, 36), (3, 43.2)]:
         v1 = 3.6 * length / (t - 5.246)
         if not isclose(v1, expected):
-            raise ValueError("轴距过线算例复算失败")
+            raise ValueError("双参考点过线算例复算失败")
 
 from math import dist
 
